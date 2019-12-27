@@ -1,0 +1,12 @@
+# Pi-hole dnsmasq sample log
+Dec 20 08:00:01 dnsmasq[812]: query[A] api.example.org from 192.168.1.20
+Dec 20 08:00:02 dnsmasq[812]: query[A] ads.doubleclick.net from 192.168.1.20
+Dec 20 08:00:03 dnsmasq[812]: forwarded ads.doubleclick.net to 1.1.1.1
+Dec 20 08:00:04 dnsmasq[812]: query[AAAA] www.google-analytics.com from 192.168.1.21
+Dec 20 08:00:05 dnsmasq[812]: query[A] api.example.org from 192.168.1.21
+Dec 20 08:00:06 dnsmasq[812]: query[A] connect.facebook.net from 192.168.1.21
+Dec 20 08:00:07 dnsmasq[812]: query[A] api.example.org from 2001:db8::5
+Dec 20 08:00:08 dnsmasq[812]: query[A] metrics.sentry.io from 192.168.1.22
+Dec 20 08:00:09 dnsmasq[812]: query[A] static.example.org from 192.168.1.22
+{"timestamp":"2026-12-20T08:00:10Z","client":"192.168.1.20","domain":"www.hotjar.com","type":"A"}
+Dec 20 08:00:11 dnsmasq[812]: query[A] CDN.EXAMPLE.ORG. from 192.168.1.22

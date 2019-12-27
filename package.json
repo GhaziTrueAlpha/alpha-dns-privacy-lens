@@ -1,0 +1,13 @@
+{
+  "name": "alpha-dns-privacy-lens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first DNS log privacy analyzer CLI",
+  "bin": { "dnslens": "bin/dnslens.js" },
+  "scripts": {
+    "start": "node bin/dnslens.js samples/pihole.log",
+    "test": "node --test test/dnslens.test.js"
+  },
+  "engines": { "node": ">=20" }
+}
