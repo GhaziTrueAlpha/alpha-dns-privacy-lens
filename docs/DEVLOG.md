@@ -3,3 +3,6 @@
 ## v0.2.0 — 2020-01-03
 - review dns lens add built-in tracker suffix rules and category weights implementation notes in DEVLOG
 
+## v0.5.0 — 2020-10-31
+- polish dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
+
