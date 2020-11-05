@@ -6,3 +6,6 @@
 ## v0.5.0 — 2020-10-31
 - polish dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
 
+## v0.6.0 — 2020-11-05
+- tighten dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
+
