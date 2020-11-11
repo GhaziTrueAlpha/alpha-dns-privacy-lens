@@ -9,3 +9,6 @@
 ## v0.6.0 — 2020-11-05
 - tighten dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
 
+## v0.8.0 — 2020-11-11
+- refine dns lens add first CLI reading a log file and printing summary implementation notes in DEVLOG
+

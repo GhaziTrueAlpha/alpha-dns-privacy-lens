@@ -4,15 +4,15 @@
 
 **Stack:** Web Dev - Node.js
 
-**Status:** v0.6.0 development checkpoint (2020-11-05)
+**Status:** v0.8.0 development checkpoint (2020-11-11)
 
 ## Recent checkpoints
-- v0.1.0 (2019-12-27): dns lens set up ESM package metadata and mixed Pi-hole sample log
-- v0.2.0 (2020-01-03): review dns lens add built-in tracker suffix rules and category weights implementation notes in DEVLOG
 - v0.3.0 (2020-07-02): dns lens add built-in tracker suffix rules and category weights
 - v0.4.0 (2020-10-28): dns lens parse dnsmasq query lines into normalized records
 - v0.5.0 (2020-10-31): polish dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
 - v0.6.0 (2020-11-05): tighten dns lens count domains and build basic top-domain analysis implementation notes in DEVLOG
+- v0.7.0 (2020-11-06): dns lens count domains and build basic top-domain analysis
+- v0.8.0 (2020-11-11): refine dns lens add first CLI reading a log file and printing summary implementation notes in DEVLOG
 
 ## Next milestone
-- v0.7.0: dns lens count domains and build basic top-domain analysis
+- v0.9.0: dns lens add first CLI reading a log file and printing summary
