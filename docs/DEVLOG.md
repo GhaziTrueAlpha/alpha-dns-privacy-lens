@@ -12,3 +12,6 @@
 ## v0.8.0 — 2020-11-11
 - refine dns lens add first CLI reading a log file and printing summary implementation notes in DEVLOG
 
+## v0.11.0 — 2023-09-13
+- record dns lens validate custom rules and resolve overlaps by longest suffix implementation notes in DEVLOG
+
