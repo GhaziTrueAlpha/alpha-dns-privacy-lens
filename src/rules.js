@@ -1,5 +1,5 @@
-export const CATEGORY_WEIGHTS = { advertising: 3, analytics: 2, social: 1.5, telemetry: 1 };
-export const BUILTIN_RULES = [
+export const CATEGORY_WEIGHTS = Object.freeze({ advertising: 3, analytics: 2, social: 1.5, telemetry: 1 });
+export const BUILTIN_RULES = Object.freeze([
   { suffix: 'doubleclick.net', category: 'advertising' },
   { suffix: 'googlesyndication.com', category: 'advertising' },
   { suffix: 'googleadservices.com', category: 'advertising' },
@@ -19,7 +19,7 @@ export const BUILTIN_RULES = [
   { suffix: 'connect.facebook.net', category: 'social' },
   { suffix: 'sentry.io', category: 'telemetry' },
   { suffix: 'bugsnag.com', category: 'telemetry' }
-];
+]);
 const DOMAIN_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 export function normalizeDomain(raw) {
@@ -32,12 +32,27 @@ export function normalizeDomain(raw) {
   return value;
 }
 
+export function normalizeSuffix(raw) {
+  if (typeof raw !== 'string') return null;
+  let value = raw.trim().toLowerCase();
+  if (value.startsWith('.')) value = value.slice(1);
+  if (value.endsWith('.')) value = value.slice(0, -1);
+  if (!value.includes('.')) return null;
+  return normalizeDomain(value);
+}
+
 export function compileRules(customRules = []) {
   if (!Array.isArray(customRules)) throw new TypeError('custom rules must be an array');
-  return [
-    ...BUILTIN_RULES.map((rule) => ({ ...rule })),
-    ...customRules.map((rule) => ({ suffix: String(rule.suffix || '').toLowerCase(), category: rule.category }))
-  ];
+  const merged = new Map();
+  for (const rule of BUILTIN_RULES) merged.set(rule.suffix, { suffix: rule.suffix, category: rule.category });
+  for (const raw of customRules) {
+    if (!raw || typeof raw !== 'object') throw new RangeError('custom rule must be an object');
+    const suffix = normalizeSuffix(raw.suffix);
+    if (!suffix) throw new RangeError('custom rule has an invalid suffix');
+    if (!(raw.category in CATEGORY_WEIGHTS)) throw new RangeError('custom rule has an unknown category: ' + String(raw.category));
+    merged.set(suffix, { suffix, category: raw.category });
+  }
+  return [...merged.values()].sort((a, b) => b.suffix.length - a.suffix.length || a.suffix.localeCompare(b.suffix));
 }
 
 export function classify(domain, rules) {
