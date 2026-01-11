@@ -15,3 +15,6 @@
 ## v0.11.0 — 2023-09-13
 - record dns lens validate custom rules and resolve overlaps by longest suffix implementation notes in DEVLOG
 
+## v0.14.0 — 2026-01-11
+- outline dns lens add salted client hash attribution min-hit filtering and option bounds implementation...
+
