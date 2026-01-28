@@ -18,3 +18,6 @@
 ## v0.14.0 — 2026-01-11
 - outline dns lens add salted client hash attribution min-hit filtering and option bounds implementation...
 
+## v0.15.0 — 2026-01-28
+- record dns lens add salted client hash attribution min-hit filtering and option bounds implementation...
+
