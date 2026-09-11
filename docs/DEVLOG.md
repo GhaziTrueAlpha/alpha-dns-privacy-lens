@@ -21,3 +21,6 @@
 ## v0.15.0 — 2026-01-28
 - record dns lens add salted client hash attribution min-hit filtering and option bounds implementation...
 
+## v0.17.0 — 2026-09-11
+- summarize dns lens add node tests for rules parsing exposure scoring and hashed clients implementation...
+
