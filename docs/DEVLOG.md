@@ -24,3 +24,6 @@
 ## v0.17.0 — 2026-09-11
 - summarize dns lens add node tests for rules parsing exposure scoring and hashed clients implementation...
 
+## v0.18.0 — 2026-09-19
+- document dns lens add node tests for rules parsing exposure scoring and hashed clients implementation...
+
