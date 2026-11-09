@@ -35,8 +35,8 @@ export function normalizeDomain(raw) {
 export function normalizeSuffix(raw) {
   if (typeof raw !== 'string') return null;
   let value = raw.trim().toLowerCase();
-  if (value.startsWith('.')) value = value.slice(1);
-  if (value.endsWith('.')) value = value.slice(0, -1);
+  while (value.startsWith('.')) value = value.slice(1);
+  while (value.endsWith('.')) value = value.slice(0, -1);
   if (!value.includes('.')) return null;
   return normalizeDomain(value);
 }
@@ -49,7 +49,9 @@ export function compileRules(customRules = []) {
     if (!raw || typeof raw !== 'object') throw new RangeError('custom rule must be an object');
     const suffix = normalizeSuffix(raw.suffix);
     if (!suffix) throw new RangeError('custom rule has an invalid suffix');
-    if (!(raw.category in CATEGORY_WEIGHTS)) throw new RangeError('custom rule has an unknown category: ' + String(raw.category));
+    if (typeof raw.category !== 'string' || !Object.prototype.hasOwnProperty.call(CATEGORY_WEIGHTS, raw.category)) {
+      throw new RangeError('custom rule has an unknown category: ' + String(raw.category));
+    }
     merged.set(suffix, { suffix, category: raw.category });
   }
   return [...merged.values()].sort((a, b) => b.suffix.length - a.suffix.length || a.suffix.localeCompare(b.suffix));

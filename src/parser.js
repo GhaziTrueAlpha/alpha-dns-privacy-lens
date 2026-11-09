@@ -8,6 +8,10 @@ export function normalizeClient(raw) {
   if (typeof raw !== 'string') return 'unknown';
   let value = raw.trim();
   if (!value) return 'unknown';
+  if (value.startsWith('[')) {
+    const end = value.indexOf(']');
+    if (end > 1) value = value.slice(1, end);
+  }
   value = value.replace(/#\d+$/, '');
   const v4 = IPV4_WITH_PORT.exec(value);
   if (v4) value = v4[1];
@@ -40,8 +44,9 @@ export function parseLogLine(line) {
   return { error: 'unrecognized-line' };
 }
 
-export function parseLog(text) {
+export function parseLog(text, options = {}) {
   if (typeof text !== 'string') throw new TypeError('log text must be a string');
+  const maxLineLength = Number.isInteger(options.maxLineLength) && options.maxLineLength > 0 ? options.maxLineLength : 4096;
   const lines = text.split(/\r?\n/);
   const records = [];
   const errorSamples = [];
@@ -49,7 +54,7 @@ export function parseLog(text) {
   for (let i = 0; i < lines.length; i += 1) {
     if (lines[i] === '' && i === lines.length - 1) continue;
     stats.lines += 1;
-    const outcome = parseLogLine(lines[i]);
+    const outcome = lines[i].length > maxLineLength ? { error: 'line-too-long' } : parseLogLine(lines[i]);
     if (outcome.record) {
       records.push(outcome.record);
       stats.parsed += 1;

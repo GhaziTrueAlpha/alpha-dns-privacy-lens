@@ -23,6 +23,14 @@ test('rules classify subdomains by specific suffix and custom overrides', () => 
   assert.equal(classify('www.google-analytics.com', nested).suffix, 'google-analytics.com');
 });
 
+test('hardened rules reject inherited categories bare suffixes and trim dot runs', () => {
+  assert.throws(() => compileRules([{ suffix: 'example.com', category: 'toString' }]), /category/);
+  assert.throws(() => compileRules([{ suffix: 'localhost', category: 'analytics' }]), /suffix/);
+  assert.throws(() => compileRules([{ suffix: '.example.com.', category: 5 }]), /category/);
+  assert.equal(normalizeSuffix('...Example.COM...'), 'example.com');
+  assert.equal(compileRules([{ suffix: '.example.com.', category: 'telemetry' }]).find((r) => r.suffix === 'example.com').category, 'telemetry');
+});
+
 test('parser accepts dnsmasq queries and JSONL while skipping reply lines', () => {
   const parsed = parseLog(sampleLog);
   assert.equal(parsed.records.length, 10);
@@ -31,8 +39,21 @@ test('parser accepts dnsmasq queries and JSONL while skipping reply lines', () =
   assert.equal(parsed.records.find((r) => r.format === 'jsonl').domain, 'www.hotjar.com');
   assert.equal(normalizeClient('192.168.1.20:5353'), '192.168.1.20');
   assert.equal(normalizeClient('192.168.1.20#5353'), '192.168.1.20');
+  assert.equal(normalizeClient('[2001:db8::5]:5353'), '2001:db8::5');
+  assert.equal(normalizeClient('2001:db8::5#5353'), '2001:db8::5');
   assert.equal(parseLogLine('Dec 20 08:00:03 dnsmasq[812]: forwarded ads.doubleclick.net to 1.1.1.1').skip, true);
   assert.equal(parseLogLine('weird line').error, 'unrecognized-line');
+});
+
+test('hardened parser records line length errors bad JSON and CRLF line numbers', () => {
+  assert.equal(parseLogLine('{"client":"192.168.1.9","domain":"bad..domain"}').error, 'invalid-domain');
+  assert.equal(parseLogLine('{not json').error, 'invalid-json');
+  const parsed = parseLog('x'.repeat(5000) + '\nweird line\r\n', { maxLineLength: 4096 });
+  assert.equal(parsed.stats.errors, 2);
+  assert.equal(parsed.stats.errorSamples[0].reason, 'line-too-long');
+  assert.equal(parsed.stats.errorSamples[1].line, 2);
+  assert.equal(parseLog('weird line\r\n').stats.errorSamples[0].line, 1);
+  assert.throws(() => parseLog(null), /log text must be a string/);
 });
 
 test('analyzer scores sample log with weighted tracker exposure', () => {
