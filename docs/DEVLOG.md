@@ -27,3 +27,6 @@
 ## v0.18.0 — 2026-09-19
 - document dns lens add node tests for rules parsing exposure scoring and hashed clients implementation...
 
+## v0.21.0 — 2026-11-20
+- refine dns lens finalize CLI flags JSON output stdin support and command tests implementation notes in DEVLOG
+
