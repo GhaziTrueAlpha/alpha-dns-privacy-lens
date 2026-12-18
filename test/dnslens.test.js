@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,8 @@ import { normalizeClient, parseLog, parseLogLine } from '../src/parser.js';
 import { classify, compileRules, normalizeDomain, normalizeSuffix } from '../src/rules.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const sampleLog = readFileSync(path.join(here, '..', 'samples', 'pihole.log'), 'utf8');
+const root = path.join(here, '..');
+const sampleLog = readFileSync(path.join(root, 'samples', 'pihole.log'), 'utf8');
 
 test('rules classify subdomains by specific suffix and custom overrides', () => {
   const rules = compileRules([{ suffix: '.Example.COM.', category: 'advertising' }]);
@@ -104,4 +106,25 @@ test('empty input and invalid options are handled predictably', () => {
   assert.throws(() => analyzeLog(sampleLog, { topN: 0 }), /topN/);
   assert.throws(() => analyzeLog(sampleLog, { minHits: 1.5 }), /minHits/);
   assert.throws(() => analyzeLog(sampleLog, null), /options must be an object/);
+});
+
+test('CLI emits JSON with limits human report and clean exit codes', () => {
+  const cli = path.join(root, 'bin', 'dnslens.js');
+  const json = spawnSync(process.execPath, [cli, path.join(root, 'samples', 'pihole.log'), '--json', '--include-clients', '--min-hits', '2'], { encoding: 'utf8' });
+  assert.equal(json.status, 0);
+  const result = JSON.parse(json.stdout);
+  assert.equal(result.summary.exposureScore, 32);
+  assert.equal(result.topDomains.length, 1);
+  assert.equal(result.clients.length, 4);
+  assert.equal(json.stdout.includes('192.168.1.20'), false);
+  const human = spawnSync(process.execPath, [cli, path.join(root, 'samples', 'pihole.log')], { encoding: 'utf8' });
+  assert.equal(human.status, 0);
+  assert.match(human.stdout, /Exposure score: 32\/100/);
+  assert.match(human.stdout, /ads\.doubleclick\.net \[advertising\]/);
+  const bad = spawnSync(process.execPath, [cli, path.join(root, 'samples', 'pihole.log'), '--top', '0'], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /topN/);
+  const unknown = spawnSync(process.execPath, [cli, path.join(root, 'samples', 'pihole.log'), '--wat'], { encoding: 'utf8' });
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /Unknown option/);
 });
